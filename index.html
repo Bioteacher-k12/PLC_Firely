@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Firefly Phenomenon: Question Formulation Lab</title>
+  <style>
+    /* ==========================================================================
+       CSS VARIABLES & THEME TOKENS (Twilight Slate & Bioluminescent Amber)
+       Zero external dependencies for reliable loading behind school filters.
+       ========================================================================== */
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-twilight: #0b1320;
+      --bg-twilight-elevated: #142136;
+
+      --text-primary: #1e293b;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --text-on-dark: #f8fafc;
+
+      --accent-amber: #d97706;
+      --accent-amber-hover: #b45309;
+      --accent-amber-light: #fef3c7;
+      --accent-glow: #fde047;
+
+      --accent-teal: #0f766e;
+      --accent-teal-light: #ccfbf1;
+
+      --accent-indigo: #3730a3;
+      --accent-indigo-light: #e0e7ff;
+
+      --status-success: #15803d;
+      --status-success-bg: #dcfce7;
+      --status-warn: #b45309;
+      --status-warn-bg: #fef3c7;
+      --status-danger: #b91c1c;
+      --status-danger-bg: #fee2e2;
+
+      --border-color: #cbd5e1;
+      --border-light: #e2e8f0;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       LAYOUT & CONTAINER (Optimized for Canvas LMS iframes)
+       ========================================================================== */
+    .app-shell {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    /* Header Banner */
+    .lab-header {
+      background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+      color: var(--text-on-dark);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .lab-title-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .firefly-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(253, 224, 71, 0.16);
+      border: 1px solid rgba(253, 224, 71, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .lab-header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .lab-header p {
+      margin: 3px 0 0;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+    }
+
+    .save-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: #f8fafc;
+    }
+
+    .save-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #4ade80;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       PROGRESS STEPPER
+       ========================================================================== */
+    .stepper-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .step-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--text-secondary);
+      min-height: 62px;
+    }
+
+    .step-btn:hover {
+      border-color: var(--accent-indigo);
+      background: #eef2ff;
+    }
+
+    .step-btn.active {
+      border-color: var(--accent-indigo);
+      background: #eef2ff;
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(55, 48, 163, 0.12);
+    }
+
+    .step-btn.completed .step-num {
+      background: var(--status-success);
+      color: #ffffff;
+    }
+
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .step-btn.active .step-num {
+      background: var(--accent-indigo);
+      color: #ffffff;
+    }
+
+    .step-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    /* ==========================================================================
+       CARDS & SECTIONS
+       ========================================================================== */
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .section-card.hidden {
+      display: none;
+    }
+
+    .section-header {
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 14px;
+    }
+
+    .section-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-indigo);
+      margin-bottom: 4px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1.3rem;
+      color: var(--text-primary);
+    }
+
+    .section-header p {
+      margin: 6px 0 0;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================================
+       STEP 1: VIDEO PHENOMENON EMBED & OBSERVATION SCRATCHPAD
+       ========================================================================== */
+    .observation-prompt-box {
+      background: #eef2ff;
+      border-left: 4px solid var(--accent-indigo);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      color: #1e1b4b;
+      font-size: 0.94rem;
+    }
+
+    .observation-prompt-box strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #1e1b4b;
+    }
+
+    .aspect-video {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0f172a;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .aspect-video iframe,
+    .aspect-video video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .custom-video-bar-wrapper {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .custom-video-toggle-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .link-toggle-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      text-decoration: underline;
+    }
+
+    .link-toggle-btn:hover {
+      color: var(--accent-indigo);
+      background: #f1f5f9;
+    }
+
+    .custom-video-drawer {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .custom-video-drawer.hidden {
+      display: none;
+    }
+
+    .scratchpad-box {
+      margin-top: 18px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .scratchpad-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    /* ==========================================================================
+       FORMS, INPUTS & BUTTONS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      min-height: 40px;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-indigo);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #312e81;
+    }
+
+    .btn-emerald {
+      background: var(--accent-teal);
+      color: #ffffff;
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      background: #115e59;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .btn-dark {
+      background: var(--bg-twilight);
+      color: #ffffff;
+    }
+
+    .btn-dark:hover:not(:disabled) {
+      background: var(--bg-twilight-elevated);
+    }
+
+    .btn-danger-outline {
+      background: #ffffff;
+      color: var(--status-danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--status-danger-bg);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-row-2col {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .input-text, .input-textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-text:focus, .input-textarea:focus {
+      outline: none;
+      border-color: var(--accent-indigo);
+      box-shadow: 0 0 0 3px rgba(55, 48, 163, 0.14);
+    }
+
+    .input-textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    /* ==========================================================================
+       STEP 2: OPEN VS. CLOSED REFERENCE & CLASSIFICATION
+       ========================================================================== */
+    .reference-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .ref-box {
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      border: 1px solid;
+    }
+
+    .ref-box.closed {
+      background: #fff7ed;
+      border-color: #fed7aa;
+    }
+
+    .ref-box.open {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .ref-box h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ref-box.closed h3 { color: #9a3412; }
+    .ref-box.open h3 { color: #166534; }
+
+    .ref-box p {
+      margin: 0 0 8px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .stem-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stem-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .analysis-card {
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+      background: var(--bg-subtle);
+    }
+
+    .quoted-question {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: #ffffff;
+      border-left: 3px solid var(--bg-twilight);
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+    }
+
+    .type-selector-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .type-radio-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-color);
+      background: #ffffff;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .type-radio-btn.selected-closed {
+      border-color: #ea580c;
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .type-radio-btn.selected-open {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .smart-hint-box {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .smart-hint-box.warn {
+      background: var(--status-warn-bg);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+    }
+
+    .smart-hint-box.good {
+      background: var(--status-success-bg);
+      border: 1px solid #86efac;
+      color: #14532d;
+    }
+
+    /* ==========================================================================
+       STEP 3: REVISION CARDS
+       ========================================================================== */
+    .revision-card {
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 18px;
+      background: #ffffff;
+    }
+
+    .revision-card.needs-revision {
+      border-color: #fdba74;
+      background: #fffaf5;
+    }
+
+    .revision-card.already-open {
+      border-color: #86efac;
+      background: #f7fee7;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-closed {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+
+    .badge-open {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .starter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 12px;
+      align-items: center;
+    }
+
+    .starter-chips-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .chip-btn {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-indigo);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      background: var(--accent-indigo-light);
+      border-color: var(--accent-indigo);
+    }
+
+    /* ==========================================================================
+       STEP 4: SUMMARY & EXPORT
+       ========================================================================== */
+    .summary-preview-sheet {
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      background: #ffffff;
+      margin-top: 16px;
+    }
+
+    .summary-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .summary-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .summary-q-final {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 6px 0;
+    }
+
+    .summary-meta {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .summary-notes-block {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    /* Footer Navigation Row inside Cards */
+    .step-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-light);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Inline Toast Notification (replaces alert/confirm) */
+    .toast-banner {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      left: 18px;
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--bg-twilight);
+      color: #ffffff;
+      padding: 13px 18px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 9999;
+      font-size: 0.9rem;
+      transform: translateY(120%);
+      opacity: 0;
+      transition: all 0.25s ease;
+    }
+
+    .toast-banner.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Inline Confirmation Bar */
+    .confirm-reset-bar {
+      background: var(--status-danger-bg);
+      border: 1px solid #fca5a5;
+      color: #7f1d1d;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .confirm-reset-bar.hidden {
+      display: none;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 720px) {
+      .stepper-nav {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .stepper-nav .step-btn:last-child {
+        grid-column: span 2;
+      }
+      .reference-grid,
+      .form-row-2col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       CLEAN PRINT / SAVE AS PDF STYLING
+       ========================================================================== */
+    @media print {
+      @page {
+        margin: 0.6in;
+      }
+      body {
+        background: #ffffff;
+        color: #000000;
+        font-size: 11pt;
+      }
+      .app-shell {
+        max-width: 100%;
+        padding: 0;
+      }
+      .stepper-nav,
+      .step-footer-nav,
+      .export-actions,
+      .save-status-pill,
+      .no-print,
+      iframe,
+      video {
+        display: none !important;
+      }
+      .lab-header {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 2px solid #000000;
+        box-shadow: none;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+      }
+      .lab-header p {
+        color: #333333 !important;
+      }
+      .firefly-badge {
+        border: 1px solid #000000;
+        background: #f8fafc;
+      }
+      .section-card {
+        display: none !important;
+      }
+      #step-4 {
+        display: block !important;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+      }
+      #step-4 .section-header {
+        display: none !important;
+      }
+      .summary-preview-sheet {
+        border: 1.5px solid #000000;
+        padding: 16px;
+        margin-top: 0;
+      }
+      .summary-item {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="lab-header">
+      <div class="lab-title-group">
+        <div class="firefly-badge" aria-hidden="true">
+          <!-- Custom Inline SVG Firefly Icon -->
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <ellipse cx="12" cy="15" rx="4.5" ry="6" fill="#fde047" />
+            <ellipse cx="12" cy="15" rx="7" ry="8" fill="#fde047" fill-opacity="0.25" />
+            <circle cx="12" cy="7.5" r="2.5" fill="#cbd5e1" />
+            <path d="M10 9.5C6.5 8 4 10 5.5 13.5C6.5 15.5 9.5 14 10.5 12" stroke="#e2e8f0" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M14 9.5C17.5 8 20 10 18.5 13.5C17.5 15.5 14.5 14 13.5 12" stroke="#e2e8f0" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M10.5 5.5L8.5 3.5M13.5 5.5L15.5 3.5" stroke="#e2e8f0" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Firefly Phenomenon: Question Formulation Lab</h1>
+          <p>Watch the phenomenon video, ask questions, and refine them for scientific investigation.</p>
+        </div>
+      </div>
+      <div class="save-status-pill" id="saveStatusPill" aria-live="polite">
+        <span class="save-dot"></span>
+        <span id="saveStatusText">Saved locally to this browser</span>
+      </div>
+    </header>
+
+    <!-- 5-Step Progress Stepper -->
+    <nav class="stepper-nav" aria-label="Activity Steps">
+      <button type="button" class="step-btn active" data-step="0" onclick="goToStep(0)">
+        <div class="step-top">
+          <span class="step-num">1</span>
+        </div>
+        <span class="step-label">Watch Phenomenon</span>
+      </button>
+      <button type="button" class="step-btn" data-step="1" onclick="goToStep(1)">
+        <div class="step-top">
+          <span class="step-num">2</span>
+        </div>
+        <span class="step-label">Write 3 Questions</span>
+      </button>
+      <button type="button" class="step-btn" data-step="2" onclick="goToStep(2)">
+        <div class="step-top">
+          <span class="step-num">3</span>
+        </div>
+        <span class="step-label">Open vs. Closed</span>
+      </button>
+      <button type="button" class="step-btn" data-step="3" onclick="goToStep(3)">
+        <div class="step-top">
+          <span class="step-num">4</span>
+        </div>
+        <span class="step-label">Revise Questions</span>
+      </button>
+      <button type="button" class="step-btn" data-step="4" onclick="goToStep(4)">
+        <div class="step-top">
+          <span class="step-num">5</span>
+        </div>
+        <span class="step-label">Review &amp; Export</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================================
+         STEP 0: PHENOMENON VIDEO & OBSERVATION SCRATCHPAD
+         TEACHER NOTE: To change the default video permanently for your class,
+         edit the EMBED_VIDEO_URL constant near the top of the <script> tag below.
+         ======================================================================== -->
+    <section id="step-0" class="section-card">
+      <div class="section-header">
+        <div class="section-eyebrow">Part 1 &bull; Phenomenon Observation</div>
+        <h2>Observe the Firefly Phenomenon</h2>
+        <p>Watch the phenomenon video carefully, then record your initial observations below before writing your questions.</p>
+      </div>
+
+      <div class="observation-prompt-box">
+        <strong>Observation Focus:</strong>
+        As you watch, look closely at the patterns, timing, light flashes, and behaviors of the fireflies. What stands out to you, and what makes you curious?
+      </div>
+
+      <!-- Responsive 16:9 Video Container -->
+      <div class="aspect-video" id="videoEmbedContainer">
+        <!-- Populated automatically on load from EMBED_VIDEO_URL or saved custom link -->
+      </div>
+
+      <!-- Unobtrusive Custom Video Link Drawer (Optional for Teacher/Student override) -->
+      <div class="custom-video-bar-wrapper">
+        <div class="custom-video-toggle-row">
+          <button
+            type="button"
+            class="link-toggle-btn"
+            id="toggleCustomVideoBtn"
+            aria-expanded="false"
+            onclick="toggleCustomVideoDrawer()">
+            Load Custom Video Link
+          </button>
+        </div>
+        <div class="custom-video-drawer hidden" id="customVideoDrawer">
+          <input
+            type="text"
+            id="customVideoUrlInput"
+            class="input-text"
+            style="flex: 1; min-width: 220px;"
+            placeholder="Paste a YouTube, Vimeo, or direct .mp4 video URL..."
+            aria-label="Custom Video URL"
+          />
+          <button type="button" class="btn btn-primary" onclick="applyCustomVideoUrl()">Load Video</button>
+          <button type="button" class="btn btn-secondary" onclick="resetToDefaultVideo()">Reset Default</button>
+        </div>
+      </div>
+
+      <!-- Observation Scratchpad -->
+      <div class="scratchpad-box">
+        <div class="scratchpad-header">
+          <label class="form-label" for="observationNotesInput" style="margin-bottom: 0;">
+            Observation Scratchpad (Optional Notes)
+          </label>
+          <button type="button" class="btn btn-secondary" style="min-height: 32px; padding: 4px 10px; font-size: 0.8rem;" onclick="insertObservationBullet()">
+            + Add Bullet Note
+          </button>
+        </div>
+        <textarea
+          id="observationNotesInput"
+          class="input-textarea"
+          style="min-height: 88px;"
+          placeholder="Jot down quick observations as you watch (e.g., 'At 0:45, all the flashes happen at the exact same moment...'). Auto-saved locally."
+          oninput="handleNotesInput(this.value)"></textarea>
+      </div>
+
+      <div class="step-footer-nav">
+        <span style="font-size: 0.86rem; color: var(--text-muted);">Your notes save automatically to this browser.</span>
+        <button type="button" class="btn btn-primary" onclick="goToStep(1)">
+          Next: Write 3 Questions &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         STEP 1: WRITE 3 QUESTIONS
+         ======================================================================== -->
+    <section id="step-1" class="section-card hidden">
+      <div class="section-header">
+        <div class="section-eyebrow">Part 2 &bull; Ask Questions</div>
+        <h2>Write 3 Questions About the Phenomenon</h2>
+        <p>Write three original questions sparked by the video. Do not worry yet about whether they are "good" or "bad"—just record what you are curious about.</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="qInput0">Question 1</label>
+        <textarea
+          id="qInput0"
+          class="input-textarea"
+          placeholder="Example: Why do the fireflies flash in unison instead of randomly?"
+          oninput="handleQuestionInput(0, this.value)"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="qInput1">Question 2</label>
+        <textarea
+          id="qInput1"
+          class="input-textarea"
+          placeholder="Write your second question about the firefly phenomenon..."
+          oninput="handleQuestionInput(1, this.value)"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="qInput2">Question 3</label>
+        <textarea
+          id="qInput2"
+          class="input-textarea"
+          placeholder="Write your third question about the firefly phenomenon..."
+          oninput="handleQuestionInput(2, this.value)"></textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-start;">
+        <button type="button" class="btn btn-danger-outline" onclick="showResetConfirm()">
+          Clear My Work
+        </button>
+      </div>
+
+      <div id="resetConfirmBar" class="confirm-reset-bar hidden">
+        <span>Are you sure you want to erase all your saved notes, questions, and revisions?</span>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-secondary" onclick="hideResetConfirm()">Cancel</button>
+          <button type="button" class="btn btn-danger-outline" style="background:#b91c1c; color:#fff;" onclick="clearAllProgress()">Yes, Clear My Work</button>
+        </div>
+      </div>
+
+      <div class="step-footer-nav">
+        <button type="button" class="btn btn-secondary" onclick="goToStep(0)">
+          &larr; Back to Video
+        </button>
+        <button type="button" class="btn btn-primary" onclick="validateAndGoToStep2()">
+          Next: Analyze Open vs. Closed &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         STEP 2: ANALYZE OPEN VS. CLOSED QUESTIONS
+         ======================================================================== -->
+    <section id="step-2" class="section-card hidden">
+      <div class="section-header">
+        <div class="section-eyebrow">Part 3 &bull; Question Analysis</div>
+        <h2>Classify Your Questions: Open vs. Closed</h2>
+        <p>Scientists sort questions to see which ones can be answered with a quick fact and which ones require deeper investigation.</p>
+      </div>
+
+      <!-- Student-Friendly Reference Guide -->
+      <div class="reference-grid">
+        <div class="ref-box closed">
+          <h3>Closed Questions</h3>
+          <p>Can be answered with <strong>"Yes," "No,"</strong> or a <strong>single fact/number</strong>. Good for quick facts, but limited for investigations.</p>
+          <div class="stem-tags">
+            <span class="stem-tag">Is...?</span>
+            <span class="stem-tag">Do / Does...?</span>
+            <span class="stem-tag">Can...?</span>
+            <span class="stem-tag">Are...?</span>
+            <span class="stem-tag">How many...?</span>
+          </div>
+        </div>
+        <div class="ref-box open">
+          <h3>Open Questions</h3>
+          <p>Require <strong>explanation, reasoning, or evidence</strong>. Cannot be answered with one word. Ideal for scientific investigation.</p>
+          <div class="stem-tags">
+            <span class="stem-tag">How does...?</span>
+            <span class="stem-tag">Why...?</span>
+            <span class="stem-tag">What happens if...?</span>
+            <span class="stem-tag">In what ways...?</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Analysis Cards Container -->
+      <div id="analysisContainer"></div>
+
+      <div style="margin-top: 10px;">
+        <button type="button" class="btn btn-secondary" onclick="runSmartCheck(true)">
+          Check My Analysis
+        </button>
+      </div>
+
+      <div class="step-footer-nav">
+        <button type="button" class="btn btn-secondary" onclick="goToStep(1)">
+          &larr; Edit Questions
+        </button>
+        <button type="button" class="btn btn-primary" onclick="validateAndGoToStep3()">
+          Next: Revise Closed Questions &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         STEP 3: REVISE CLOSED QUESTIONS INTO OPEN QUESTIONS
+         ======================================================================== -->
+    <section id="step-3" class="section-card hidden">
+      <div class="section-header">
+        <div class="section-eyebrow">Part 4 &bull; Question Revision</div>
+        <h2>Revise Closed Questions into Open Questions</h2>
+        <p>Transform any <strong>Closed</strong> questions into <strong>Open</strong> investigable questions. Click a sentence-starter chip if you need inspiration.</p>
+      </div>
+
+      <div id="revisionContainer"></div>
+
+      <div class="step-footer-nav">
+        <button type="button" class="btn btn-secondary" onclick="goToStep(2)">
+          &larr; Back to Analysis
+        </button>
+        <button type="button" class="btn btn-primary" onclick="validateAndGoToStep4()">
+          Next: Review &amp; Submit Summary &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         STEP 4: STUDENT SUMMARY, COPY TO DOCS & EXPORT PDF
+         ======================================================================== -->
+    <section id="step-4" class="section-card hidden">
+      <div class="section-header">
+        <div class="section-eyebrow">Part 5 &bull; Final Summary &amp; Export</div>
+        <h2>Review &amp; Export Your Work</h2>
+        <p>Enter your name and class/period below, review your completed work, and either copy your formatted answers into Google Docs / Canvas or export as a PDF.</p>
+      </div>
+
+      <div class="form-row-2col no-print">
+        <div>
+          <label class="form-label" for="studentNameInput">Student Full Name</label>
+          <input
+            type="text"
+            id="studentNameInput"
+            class="input-text"
+            placeholder="Enter your first and last name..."
+            oninput="handleStudentMetaInput('studentName', this.value)"
+          />
+        </div>
+        <div>
+          <label class="form-label" for="studentPeriodInput">Class / Period</label>
+          <input
+            type="text"
+            id="studentPeriodInput"
+            class="input-text"
+            placeholder="e.g., Period 3"
+            oninput="handleStudentMetaInput('studentPeriod', this.value)"
+          />
+        </div>
+      </div>
+
+      <!-- Printable / Copyable Summary Sheet -->
+      <div class="summary-preview-sheet" id="summarySheet">
+        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-bottom: 1.5px solid var(--border-light); padding-bottom: 12px; margin-bottom: 12px;">
+          <div>
+            <strong style="font-size: 1.08rem;">Firefly Phenomenon: Question Formulation Summary</strong>
+            <div id="summaryStudentMeta" style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 3px;">
+              Student: <em>(Enter your name above)</em>
+            </div>
+          </div>
+          <div id="summaryDateMeta" style="font-size: 0.85rem; color: var(--text-muted); text-align: right;"></div>
+        </div>
+
+        <div id="summaryNotesContainer"></div>
+        <div id="summaryItemsContainer"></div>
+      </div>
+
+      <div class="export-actions no-print">
+        <button type="button" class="btn btn-emerald" id="btnCopyDocs" onclick="copySummaryToClipboard()">
+          Copy Answers for Google Docs / Canvas
+        </button>
+        <button type="button" class="btn btn-primary" onclick="exportAsPdf()">
+          Export / Save as PDF
+        </button>
+      </div>
+
+      <div class="step-footer-nav no-print">
+        <button type="button" class="btn btn-secondary" onclick="goToStep(3)">
+          &larr; Back to Revisions
+        </button>
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <button type="button" class="link-toggle-btn" style="color: var(--status-danger);" onclick="showResetConfirmStep4()">
+            Clear My Work
+          </button>
+          <span style="font-size: 0.85rem; color: var(--status-success); font-weight: 600;">
+            Auto-saved locally &bull; Ready for export
+          </span>
+        </div>
+      </div>
+
+      <div id="resetConfirmBarStep4" class="confirm-reset-bar hidden no-print">
+        <span>Erase all saved work from this browser and start over?</span>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-secondary" onclick="hideResetConfirmStep4()">Cancel</button>
+          <button type="button" class="btn btn-danger-outline" style="background:#b91c1c; color:#fff;" onclick="clearAllProgress()">Yes, Clear Everything</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite">
+    <span id="toastMessage"></span>
+    <button type="button" onclick="hideToast()" style="background:none; border:none; color:#fde047; font-weight:700; cursor:pointer;">OK</button>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       TEACHER CONFIGURATION: DEFAULT PHENOMENON VIDEO URL
+       Paste your YouTube embed URL (e.g., "https://www.youtube-nocookie.com/embed/VIDEO_ID"),
+       standard YouTube watch link, Vimeo link, or direct .mp4 file URL below.
+       ========================================================================== */
+    const EMBED_VIDEO_URL = "https://www.youtube-nocookie.com/embed/0BObd3Npx9k";
+
+    /* ==========================================================================
+       1. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+       ========================================================================== */
+    const STORAGE_KEY = "firefly_qft_lab_v2";
+
+    const defaultState = {
+      currentStep: 0,
+      studentName: "",
+      studentPeriod: "",
+      observationNotes: "",
+      customVideoUrl: "",
+      questions: [
+        { original: "", type: "", justification: "", revised: "", refineOptional: false },
+        { original: "", type: "", justification: "", revised: "", refineOptional: false },
+        { original: "", type: "", justification: "", revised: "", refineOptional: false }
+      ]
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(defaultState)),
+          ...parsed,
+          questions: [0, 1, 2].map(i => ({
+            ...defaultState.questions[i],
+            ...(parsed.questions && parsed.questions[i] ? parsed.questions[i] : {})
+          }))
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function formatSaveTimestamp() {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const pillText = document.getElementById("saveStatusText");
+        if (pillText) {
+          pillText.textContent = `Saved locally at ${formatSaveTimestamp()}`;
+        }
+      } catch (e) {
+        // Ignore storage quota errors in restricted sandboxes
+      }
+      updateStepperCompletion();
+    }
+
+    /* ==========================================================================
+       2. TOAST & UI HELPERS
+       ========================================================================== */
+    let toastTimeout = null;
+
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      const textEl = document.getElementById("toastMessage");
+      textEl.textContent = msg;
+      banner.classList.add("show");
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(hideToast, 4500);
+    }
+
+    function hideToast() {
+      document.getElementById("toastBanner").classList.remove("show");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ==========================================================================
+       3. NAVIGATION & STEPPER LOGIC
+       ========================================================================== */
+    function goToStep(stepIndex) {
+      appState.currentStep = stepIndex;
+      saveState();
+
+      for (let i = 0; i < 5; i++) {
+        const sec = document.getElementById(`step-${i}`);
+        if (sec) {
+          sec.classList.toggle("hidden", i !== stepIndex);
+        }
+      }
+
+      document.querySelectorAll(".step-btn").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx === stepIndex);
+      });
+
+      if (stepIndex === 2) {
+        renderAnalysisStep();
+      } else if (stepIndex === 3) {
+        renderRevisionStep();
+      } else if (stepIndex === 4) {
+        renderSummaryStep();
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateStepperCompletion() {
+      const obsDone = appState.observationNotes.trim().length > 0;
+      const qWritten = appState.questions.every(q => q.original.trim().length > 2);
+      const qAnalyzed = qWritten && appState.questions.every(q => q.type && q.justification.trim().length > 2);
+      const qRevised = qAnalyzed && appState.questions.every(q =>
+        q.type === "open" || (q.type === "closed" && q.revised.trim().length > 2)
+      );
+
+      const btns = document.querySelectorAll(".step-btn");
+      if (btns[0]) btns[0].classList.toggle("completed", obsDone);
+      if (btns[1]) btns[1].classList.toggle("completed", qWritten);
+      if (btns[2]) btns[2].classList.toggle("completed", qAnalyzed);
+      if (btns[3]) btns[3].classList.toggle("completed", qRevised);
+    }
+
+    /* ==========================================================================
+       4. STEP 0: VIDEO PHENOMENON EMBED & OBSERVATION SCRATCHPAD
+       ========================================================================== */
+    function normalizeVideoSource(rawUrl) {
+      const url = (rawUrl || "").trim();
+      if (!url) return null;
+
+      // Direct video file (.mp4, .webm, .ogg)
+      if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+        return { type: "video", src: url };
+      }
+
+      // Raw 11-char YouTube ID
+      if (/^[a-zA-Z0-9_-]{11}$/.test(url)) {
+        return { type: "iframe", src: `https://www.youtube-nocookie.com/embed/${url}` };
+      }
+
+      // YouTube standard, short, shorts, or embed URLs
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        return { type: "iframe", src: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}` };
+      }
+
+      // Vimeo standard or player URLs
+      const vimeoMatch = url.match(/(?:vimeo\.com\/|player\.vimeo\.com\/video\/)(\d+)/);
+      if (vimeoMatch) {
+        return { type: "iframe", src: `https://player.vimeo.com/video/${vimeoMatch[1]}` };
+      }
+
+      // Fallback iframe URL (e.g. Google Drive preview, Canvas Studio, Panopto, etc.)
+      if (/^https?:\/\//i.test(url)) {
+        return { type: "iframe", src: url };
+      }
+
+      return null;
+    }
+
+    function renderVideoPlayer() {
+      const container = document.getElementById("videoEmbedContainer");
+      const activeUrl = appState.customVideoUrl || EMBED_VIDEO_URL;
+      const media = normalizeVideoSource(activeUrl) || normalizeVideoSource(EMBED_VIDEO_URL);
+
+      if (!media) {
+        container.innerHTML = `<div style="color:#f8fafc; padding:24px; text-align:center;">Invalid video URL configured. Please check EMBED_VIDEO_URL.</div>`;
+        return;
+      }
+
+      if (media.type === "video") {
+        container.innerHTML = `
+          <video controls playsinline preload="metadata">
+            <source src="${escapeHtml(media.src)}" />
+            Your browser does not support HTML5 video playback.
+          </video>
+        `;
+      } else {
+        container.innerHTML = `
+          <iframe
+            src="${escapeHtml(media.src)}"
+            title="Firefly Phenomenon Video"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        `;
+      }
+    }
+
+    function toggleCustomVideoDrawer() {
+      const drawer = document.getElementById("customVideoDrawer");
+      const btn = document.getElementById("toggleCustomVideoBtn");
+      const isHidden = drawer.classList.toggle("hidden");
+      btn.setAttribute("aria-expanded", String(!isHidden));
+    }
+
+    function applyCustomVideoUrl() {
+      const inputEl = document.getElementById("customVideoUrlInput");
+      const parsed = normalizeVideoSource(inputEl.value);
+      if (!parsed) {
+        showToast("Please paste a valid YouTube, Vimeo, or .mp4 video link.");
+        return;
+      }
+      appState.customVideoUrl = inputEl.value.trim();
+      saveState();
+      renderVideoPlayer();
+      showToast("Custom video loaded and saved locally.");
+    }
+
+    function resetToDefaultVideo() {
+      appState.customVideoUrl = "";
+      document.getElementById("customVideoUrlInput").value = "";
+      saveState();
+      renderVideoPlayer();
+      showToast("Restored class default phenomenon video.");
+    }
+
+    function handleNotesInput(val) {
+      appState.observationNotes = val;
+      saveState();
+    }
+
+    function insertObservationBullet() {
+      const textarea = document.getElementById("observationNotesInput");
+      const current = textarea.value;
+      const prefix = current.length > 0 && !current.endsWith("\n") ? "\n• " : "• ";
+      textarea.value = current + prefix;
+      appState.observationNotes = textarea.value;
+      saveState();
+      textarea.focus();
+    }
+
+    /* ==========================================================================
+       5. STEP 1: WRITE 3 QUESTIONS HANDLERS
+       ========================================================================== */
+    function handleQuestionInput(index, value) {
+      appState.questions[index].original = value;
+      saveState();
+    }
+
+    function showResetConfirm() {
+      document.getElementById("resetConfirmBar").classList.remove("hidden");
+    }
+
+    function hideResetConfirm() {
+      document.getElementById("resetConfirmBar").classList.add("hidden");
+    }
+
+    function showResetConfirmStep4() {
+      document.getElementById("resetConfirmBarStep4").classList.remove("hidden");
+    }
+
+    function hideResetConfirmStep4() {
+      document.getElementById("resetConfirmBarStep4").classList.add("hidden");
+    }
+
+    function clearAllProgress() {
+      appState = JSON.parse(JSON.stringify(defaultState));
+      localStorage.removeItem(STORAGE_KEY);
+
+      document.getElementById("observationNotesInput").value = "";
+      document.getElementById("customVideoUrlInput").value = "";
+      [0, 1, 2].forEach(i => {
+        document.getElementById(`qInput${i}`).value = "";
+      });
+      document.getElementById("studentNameInput").value = "";
+      document.getElementById("studentPeriodInput").value = "";
+
+      hideResetConfirm();
+      hideResetConfirmStep4();
+      renderVideoPlayer();
+      updateStepperCompletion();
+      goToStep(0);
+      showToast("All saved work has been cleared.");
+    }
+
+    function validateAndGoToStep2() {
+      const missing = appState.questions.findIndex(q => q.original.trim().length < 3);
+      if (missing !== -1) {
+        showToast(`Please write Question ${missing + 1} before moving to Step 3.`);
+        document.getElementById(`qInput${missing}`).focus();
+        return;
+      }
+      goToStep(2);
+    }
+
+    /* ==========================================================================
+       6. STEP 2: ANALYZE OPEN VS. CLOSED & SMART-CHECK ASSISTANT
+       ========================================================================== */
+    const CLOSED_STEM_REGEX = /^(is|are|was|were|do|does|did|can|could|will|would|should|has|have|had|how many|how much)\b/i;
+
+    function detectClosedStem(questionText) {
+      const clean = questionText.trim();
+      const match = clean.match(CLOSED_STEM_REGEX);
+      return match ? match[0] : null;
+    }
+
+    function renderAnalysisStep() {
+      const container = document.getElementById("analysisContainer");
+      container.innerHTML = appState.questions.map((q, idx) => {
+        const isClosed = q.type === "closed";
+        const isOpen = q.type === "open";
+        return `
+          <div class="analysis-card" id="analysisCard-${idx}">
+            <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">
+              QUESTION ${idx + 1}
+            </div>
+            <div class="quoted-question">"${escapeHtml(q.original.trim())}"</div>
+
+            <div class="form-label">1. Is this question Open or Closed?</div>
+            <div class="type-selector-group">
+              <button
+                type="button"
+                class="type-radio-btn ${isClosed ? "selected-closed" : ""}"
+                onclick="selectQuestionType(${idx}, 'closed')">
+                Closed Question
+              </button>
+              <button
+                type="button"
+                class="type-radio-btn ${isOpen ? "selected-open" : ""}"
+                onclick="selectQuestionType(${idx}, 'open')">
+                Open Question
+              </button>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 4px;">
+              <label class="form-label" for="justInput-${idx}">
+                2. Justify your choice (1 sentence): Why is this open or closed?
+              </label>
+              <input
+                type="text"
+                id="justInput-${idx}"
+                class="input-text"
+                value="${escapeHtml(q.justification)}"
+                placeholder="Example: This is closed because it can be answered with just 'yes' or 'no'."
+                oninput="handleJustificationInput(${idx}, this.value)"
+              />
+            </div>
+
+            <div id="smartHint-${idx}"></div>
+          </div>
+        `;
+      }).join("");
+
+      runSmartCheck(false);
+    }
+
+    function selectQuestionType(idx, type) {
+      appState.questions[idx].type = type;
+      saveState();
+      renderAnalysisStep();
+    }
+
+    function handleJustificationInput(idx, val) {
+      appState.questions[idx].justification = val;
+      saveState();
+    }
+
+    function runSmartCheck(userTriggered) {
+      let flaggedCount = 0;
+
+      appState.questions.forEach((q, idx) => {
+        const hintEl = document.getElementById(`smartHint-${idx}`);
+        if (!hintEl) return;
+
+        const closedStem = detectClosedStem(q.original);
+
+        if (q.type === "open" && closedStem) {
+          flaggedCount++;
+          hintEl.innerHTML = `
+            <div class="smart-hint-box warn">
+              <span><strong>Double-Check Hint:</strong> Your question begins with "<em>${escapeHtml(closedStem)}...</em>", which often leads to a simple "Yes," "No," or single-number answer. Could someone answer this with just one word? If so, consider classifying it as <strong>Closed</strong> so you can revise it in the next step!</span>
+            </div>
+          `;
+        } else if (q.type === "closed" && !closedStem) {
+          hintEl.innerHTML = `
+            <div class="smart-hint-box good">
+              <span>Marked as <strong>Closed</strong>. You will get to transform this into an open-ended question in the next step!</span>
+            </div>
+          `;
+        } else if (q.type === "open" && !closedStem) {
+          hintEl.innerHTML = `
+            <div class="smart-hint-box good">
+              <span>Looks good! This question invites explanation and deeper scientific reasoning.</span>
+            </div>
+          `;
+        } else {
+          hintEl.innerHTML = "";
+        }
+      });
+
+      if (userTriggered) {
+        if (flaggedCount > 0) {
+          showToast(`Found ${flaggedCount} question(s) marked "Open" that may be answered with Yes/No. Check the yellow hints!`);
+        } else {
+          showToast("Smart-check complete! Your classifications match your question stems.");
+        }
+      }
+    }
+
+    function validateAndGoToStep3() {
+      for (let i = 0; i < 3; i++) {
+        const q = appState.questions[i];
+        if (!q.type) {
+          showToast(`Please select whether Question ${i + 1} is Open or Closed.`);
+          return;
+        }
+        if (q.justification.trim().length < 4) {
+          showToast(`Please write a 1-sentence justification for Question ${i + 1}.`);
+          document.getElementById(`justInput-${i}`).focus();
+          return;
+        }
+      }
+      goToStep(3);
+    }
+
+    /* ==========================================================================
+       7. STEP 3: REVISE CLOSED QUESTIONS INTO OPEN QUESTIONS
+       ========================================================================== */
+    const SENTENCE_STARTERS = [
+      "How does ",
+      "Why might ",
+      "What causes ",
+      "What effect does ",
+      "In what ways do "
+    ];
+
+    function renderRevisionStep() {
+      const container = document.getElementById("revisionContainer");
+
+      container.innerHTML = appState.questions.map((q, idx) => {
+        if (q.type === "closed") {
+          return `
+            <div class="revision-card needs-revision">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                <strong style="font-size: 0.95rem;">Question ${idx + 1} Revision</strong>
+                <span class="badge badge-closed">Originally Closed &rarr; Revise to Open</span>
+              </div>
+
+              <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 4px;">Original Closed Question:</div>
+              <div class="quoted-question" style="border-left-color: #ea580c;">"${escapeHtml(q.original.trim())}"</div>
+
+              <div class="starter-chips">
+                <span class="starter-chips-label">Try a starter:</span>
+                ${SENTENCE_STARTERS.map(starter => `
+                  <button type="button" class="chip-btn" onclick="applyStarter(${idx}, '${starter}')">${starter}...</button>
+                `).join("")}
+              </div>
+
+              <label class="form-label" for="revInput-${idx}">Rewrite as an Open-Ended Question:</label>
+              <textarea
+                id="revInput-${idx}"
+                class="input-textarea"
+                placeholder="Rewrite your question so it requires explanation or investigation..."
+                oninput="handleRevisionInput(${idx}, this.value)">${escapeHtml(q.revised)}</textarea>
+            </div>
+          `;
+        } else {
+          // Already an Open Question
+          return `
+            <div class="revision-card already-open">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                <strong style="font-size: 0.95rem;">Question ${idx + 1}</strong>
+                <span class="badge badge-open">&#10003; Already an Open Question — Ready for Investigation!</span>
+              </div>
+
+              <div class="quoted-question" style="border-left-color: #16a34a;">"${escapeHtml(q.original.trim())}"</div>
+
+              ${!q.refineOptional ? `
+                <button type="button" class="btn btn-secondary" style="font-size: 0.84rem; padding: 6px 12px;" onclick="toggleOptionalRefine(${idx}, true)">
+                  Optional: Refine / Strengthen Question
+                </button>
+              ` : `
+                <div style="margin-top: 10px;">
+                  <div class="starter-chips">
+                    <span class="starter-chips-label">Optional starters:</span>
+                    ${SENTENCE_STARTERS.map(starter => `
+                      <button type="button" class="chip-btn" onclick="applyStarter(${idx}, '${starter}')">${starter}...</button>
+                    `).join("")}
+                  </div>
+                  <label class="form-label" for="revInput-${idx}">Strengthened Version (leave blank to keep original):</label>
+                  <textarea
+                    id="revInput-${idx}"
+                    class="input-textarea"
+                    placeholder="Write an even more specific, investigable version..."
+                    oninput="handleRevisionInput(${idx}, this.value)">${escapeHtml(q.revised)}</textarea>
+                  <button type="button" class="btn btn-secondary" style="font-size: 0.82rem; padding: 5px 10px; margin-top: 6px;" onclick="toggleOptionalRefine(${idx}, false)">
+                    Keep Original Question
+                  </button>
+                </div>
+              `}
+            </div>
+          `;
+        }
+      }).join("");
+    }
+
+    function applyStarter(idx, starterText) {
+      const textarea = document.getElementById(`revInput-${idx}`);
+      if (!textarea) return;
+      const current = textarea.value.trim();
+      // Replace existing starter if user clicks a different chip on an otherwise short starter
+      const updated = current.length === 0 ? starterText : `${starterText}${current.charAt(0).toLowerCase()}${current.slice(1)}`;
+      textarea.value = updated;
+      appState.questions[idx].revised = updated;
+      saveState();
+      textarea.focus();
+    }
+
+    function handleRevisionInput(idx, val) {
+      appState.questions[idx].revised = val;
+      saveState();
+    }
+
+    function toggleOptionalRefine(idx, enable) {
+      appState.questions[idx].refineOptional = enable;
+      if (!enable) {
+        appState.questions[idx].revised = "";
+      }
+      saveState();
+      renderRevisionStep();
+    }
+
+    function validateAndGoToStep4() {
+      for (let i = 0; i < 3; i++) {
+        const q = appState.questions[i];
+        if (q.type === "closed" && q.revised.trim().length < 4) {
+          showToast(`Please rewrite Question ${i + 1} into an open question before continuing.`);
+          const el = document.getElementById(`revInput-${i}`);
+          if (el) el.focus();
+          return;
+        }
+      }
+      goToStep(4);
+    }
+
+    /* ==========================================================================
+       8. STEP 4: SUMMARY PREVIEW, CLIPBOARD COPY & PRINT EXPORT
+       ========================================================================== */
+    function handleNameInput(val) {
+      appState.studentName = val;
+      saveState();
+      updateSummaryHeaderMeta();
+    }
+
+    function updateSummaryHeaderMeta() {
+      const nameMeta = document.getElementById("summaryStudentMeta");
+      const dateMeta = document.getElementById("summaryDateMeta");
+      const name = appState.studentName.trim();
+      nameMeta.innerHTML = name
+        ? `Student: <strong>${escapeHtml(name)}</strong>`
+        : `Student: <em>(Enter your name above)</em>`;
+      dateMeta.textContent = new Date().toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+    function renderSummaryStep() {
+      document.getElementById("studentNameInput").value = appState.studentName;
+      updateSummaryHeaderMeta();
+
+      const container = document.getElementById("summaryItemsContainer");
+      container.innerHTML = appState.questions.map((q, idx) => {
+        const wasRevised = q.revised.trim().length > 0 && q.revised.trim() !== q.original.trim();
+        const finalQuestion = wasRevised ? q.revised.trim() : q.original.trim();
+
+        return `
+          <div class="summary-item">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span style="font-weight: 700; font-size: 0.85rem; color: var(--accent-amber);">FINAL OPEN QUESTION ${idx + 1}</span>
+              <span class="badge ${wasRevised ? "badge-closed" : "badge-open"}">
+                ${wasRevised ? "Revised from Closed" : "Originally Open"}
+              </span>
+            </div>
+            <div class="summary-q-final">${escapeHtml(finalQuestion)}</div>
+            ${wasRevised ? `
+              <div class="summary-meta"><strong>Original Question:</strong> "${escapeHtml(q.original.trim())}"</div>
+            ` : ""}
+            <div class="summary-meta"><strong>Analysis Justification:</strong> ${escapeHtml(q.justification.trim())}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function generatePlainTextSummary() {
+      const name = appState.studentName.trim() || "Student Name Not Entered";
+      const dateStr = new Date().toLocaleDateString();
+      const lines = [
+        "FIREFLY PHENOMENON: QUESTION FORMULATION SUMMARY",
+        `Student Name: ${name}`,
+        `Date: ${dateStr}`,
+        "--------------------------------------------------"
+      ];
+
+      appState.questions.forEach((q, idx) => {
+        const wasRevised = q.revised.trim().length > 0 && q.revised.trim() !== q.original.trim();
+        const finalQuestion = wasRevised ? q.revised.trim() : q.original.trim();
+
+        lines.push(`\nQuestion ${idx + 1}: ${finalQuestion}`);
+        lines.push(`- Initial Classification: ${q.type === "closed" ? "Closed" : "Open"}`);
+        lines.push(`- Justification: ${q.justification.trim()}`);
+        if (wasRevised) {
+          lines.push(`- Original Question: ${q.original.trim()}`);
+        }
+      });
+
+      return lines.join("\n");
+    }
+
+    function copySummaryToClipboard() {
+      if (!appState.studentName.trim()) {
+        showToast("Tip: Enter your name first so your teacher knows whose work this is!");
+        document.getElementById("studentNameInput").focus();
+        return;
+      }
+
+      const formattedText = generatePlainTextSummary();
+      const tempArea = document.createElement("textarea");
+      tempArea.value = formattedText;
+      tempArea.style.position = "fixed";
+      tempArea.style.opacity = "0";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+
+      try {
+        document.execCommand("copy");
+        showToast("Summary copied! Paste it directly into your Canvas assignment text box.");
+      } catch (err) {
+        showToast("Unable to auto-copy. Please use Print / Save as PDF instead.");
+      } finally {
+        document.body.removeChild(tempArea);
+      }
+    }
+
+    /* ==========================================================================
+       8. STEP 4: SUMMARY PREVIEW, RICH CLIPBOARD COPY & PDF EXPORT
+       ========================================================================== */
+    function handleStudentMetaInput(field, val) {
+      appState[field] = val;
+      saveState();
+      updateSummaryHeaderMeta();
+    }
+
+    function updateSummaryHeaderMeta() {
+      const nameMeta = document.getElementById("summaryStudentMeta");
+      const dateMeta = document.getElementById("summaryDateMeta");
+      const name = appState.studentName.trim();
+      const period = appState.studentPeriod.trim();
+
+      const namePart = name
+        ? `Student: <strong>${escapeHtml(name)}</strong>`
+        : `Student: <em>(Enter your name above)</em>`;
+      const periodPart = period ? ` &nbsp;&bull;&nbsp; Class/Period: <strong>${escapeHtml(period)}</strong>` : "";
+
+      nameMeta.innerHTML = namePart + periodPart;
+      dateMeta.textContent = new Date().toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+    function renderSummaryStep() {
+      document.getElementById("studentNameInput").value = appState.studentName;
+      document.getElementById("studentPeriodInput").value = appState.studentPeriod;
+      updateSummaryHeaderMeta();
+
+      const notesContainer = document.getElementById("summaryNotesContainer");
+      const trimmedNotes = appState.observationNotes.trim();
+      if (trimmedNotes) {
+        notesContainer.innerHTML = `
+          <div class="summary-notes-block">
+            <div style="font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent-indigo); margin-bottom: 4px;">
+              Observation Notes
+            </div>
+            <div style="white-space: pre-wrap; color: var(--text-primary);">${escapeHtml(trimmedNotes)}</div>
+          </div>
+        `;
+      } else {
+        notesContainer.innerHTML = "";
+      }
+
+      const container = document.getElementById("summaryItemsContainer");
+      container.innerHTML = appState.questions.map((q, idx) => {
+        const wasRevised = q.revised.trim().length > 0 && q.revised.trim() !== q.original.trim();
+        const finalQuestion = wasRevised ? q.revised.trim() : q.original.trim();
+
+        return `
+          <div class="summary-item">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span style="font-weight: 700; font-size: 0.85rem; color: var(--accent-indigo);">FINAL OPEN QUESTION ${idx + 1}</span>
+              <span class="badge ${wasRevised ? "badge-closed" : "badge-open"}">
+                ${wasRevised ? "Revised from Closed" : "Originally Open"}
+              </span>
+            </div>
+            <div class="summary-q-final">${escapeHtml(finalQuestion)}</div>
+            ${wasRevised ? `
+              <div class="summary-meta"><strong>Original Question:</strong> "${escapeHtml(q.original.trim())}"</div>
+            ` : ""}
+            <div class="summary-meta"><strong>Analysis &amp; Reasoning:</strong> ${escapeHtml(q.justification.trim())}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function generateExportPayloads() {
+      const name = appState.studentName.trim() || "Student Name Not Entered";
+      const period = appState.studentPeriod.trim();
+      const dateStr = new Date().toLocaleDateString();
+      const notes = appState.observationNotes.trim();
+
+      // Plain Text Version
+      const plainLines = [
+        "FIREFLY PHENOMENON: QUESTION FORMULATION SUMMARY",
+        `Student Name: ${name}${period ? ` | Class/Period: ${period}` : ""}`,
+        `Date: ${dateStr}`,
+        "=================================================="
+      ];
+
+      if (notes) {
+        plainLines.push("\nOBSERVATION NOTES:");
+        plainLines.push(notes);
+      }
+
+      plainLines.push("\nSCIENTIFIC QUESTIONS & ANALYSIS:");
+
+      // Rich HTML Version (for pasting cleanly into Google Docs, Word, or Canvas Rich Content Editor)
+      let htmlParts = [
+        `<div style="font-family: Arial, sans-serif; color: #1e293b; line-height: 1.5;">`,
+        `<h2 style="margin: 0 0 6px 0; color: #1e1b4b;">Firefly Phenomenon: Question Formulation Summary</h2>`,
+        `<p style="margin: 0 0 12px 0; font-size: 11pt;"><strong>Student:</strong> ${escapeHtml(name)}${period ? ` &nbsp;|&nbsp; <strong>Class/Period:</strong> ${escapeHtml(period)}` : ""} &nbsp;|&nbsp; <strong>Date:</strong> ${escapeHtml(dateStr)}</p>`,
+        `<hr style="border: 0; border-top: 1px solid #cbd5e1; margin: 12px 0;" />`
+      ];
+
+      if (notes) {
+        htmlParts.push(`<h3 style="margin: 12px 0 4px 0; font-size: 11pt; color: #312e81;">Observation Notes</h3>`);
+        htmlParts.push(`<p style="margin: 0 0 12px 0; white-space: pre-wrap;">${escapeHtml(notes)}</p>`);
+      }
+
+      htmlParts.push(`<h3 style="margin: 12px 0 8px 0; font-size: 11pt; color: #312e81;">Questions, Analysis &amp; Revisions</h3>`);
+      htmlParts.push(`<ol style="padding-left: 20px; margin: 0;">`);
+
+      appState.questions.forEach((q, idx) => {
+        const wasRevised = q.revised.trim().length > 0 && q.revised.trim() !== q.original.trim();
+        const finalQuestion = wasRevised ? q.revised.trim() : q.original.trim();
+        const statusLabel = wasRevised ? "Closed -> Revised to Open" : "Originally Open";
+
+        plainLines.push(`\n${idx + 1}. Final Open Question: ${finalQuestion}`);
+        plainLines.push(`   • Classification: ${statusLabel}`);
+        plainLines.push(`   • Reasoning: ${q.justification.trim()}`);
+        if (wasRevised) {
+          plainLines.push(`   • Original Closed Question: ${q.original.trim()}`);
+        }
+
+        htmlParts.push(`<li style="margin-bottom: 12px;">`);
+        htmlParts.push(`<div><strong>Final Open Question:</strong> ${escapeHtml(finalQuestion)}</div>`);
+        htmlParts.push(`<ul style="margin: 4px 0 0 0; padding-left: 18px;">`);
+        htmlParts.push(`<li><strong>Classification:</strong> ${escapeHtml(statusLabel)}</li>`);
+        htmlParts.push(`<li><strong>Reasoning:</strong> ${escapeHtml(q.justification.trim())}</li>`);
+        if (wasRevised) {
+          htmlParts.push(`<li><strong>Original Question:</strong> "${escapeHtml(q.original.trim())}"</li>`);
+        }
+        htmlParts.push(`</ul></li>`);
+      });
+
+      htmlParts.push(`</ol></div>`);
+
+      return {
+        plain: plainLines.join("\n"),
+        html: htmlParts.join("")
+      };
+    }
+
+    async function copySummaryToClipboard() {
+      if (!appState.studentName.trim()) {
+        showToast("Tip: Enter your name first so your teacher knows whose work this is!");
+        document.getElementById("studentNameInput").focus();
+        return;
+      }
+
+      const { plain, html } = generateExportPayloads();
+      const btn = document.getElementById("btnCopyDocs");
+
+      let copied = false;
+
+      // Attempt modern ClipboardItem with both text/html and text/plain for Google Docs formatting
+      if (navigator.clipboard && window.ClipboardItem) {
+        try {
+          const item = new ClipboardItem({
+            "text/plain": new Blob([plain], { type: "text/plain" }),
+            "text/html": new Blob([html], { type: "text/html" })
+          });
+          await navigator.clipboard.write([item]);
+          copied = true;
+        } catch (err) {
+          // Fall back to execCommand below (common in sandboxed iframes)
+        }
+      }
+
+      if (!copied) {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = plain;
+        tempArea.style.position = "fixed";
+        tempArea.style.opacity = "0";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          copied = document.execCommand("copy");
+        } catch (err) {
+          copied = false;
+        } finally {
+          document.body.removeChild(tempArea);
+        }
+      }
+
+      if (copied) {
+        const origLabel = btn.textContent;
+        btn.textContent = "Copied! Ready to paste into your document";
+        showToast("Copied! Paste directly into Google Docs, Word, or Canvas.");
+        setTimeout(() => {
+          btn.textContent = origLabel;
+        }, 3500);
+      } else {
+        showToast("Unable to auto-copy in this browser. Please use Export / Save as PDF.");
+      }
+    }
+
+    function exportAsPdf() {
+      if (!appState.studentName.trim()) {
+        showToast("Tip: Enter your name first so it prints at the top of your PDF!");
+        document.getElementById("studentNameInput").focus();
+        return;
+      }
+      window.print();
+    }
+
+    /* ==========================================================================
+       9. INITIALIZATION ON WINDOW LOAD
+       ========================================================================== */
+    window.onload = function () {
+      // Hydrate saved inputs from localStorage
+      document.getElementById("observationNotesInput").value = appState.observationNotes || "";
+      document.getElementById("customVideoUrlInput").value = appState.customVideoUrl || "";
+      document.getElementById("studentNameInput").value = appState.studentName || "";
+      document.getElementById("studentPeriodInput").value = appState.studentPeriod || "";
+
+      [0, 1, 2].forEach(i => {
+        const inputEl = document.getElementById(`qInput${i}`);
+        if (inputEl) inputEl.value = appState.questions[i].original || "";
+      });
+
+      renderVideoPlayer();
+      updateStepperCompletion();
+      goToStep(appState.currentStep || 0);
+    };
+  </script>
+</body>
+</html>
